@@ -1,0 +1,286 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "469b43d5-d51a-49c1-b39a-acbe04c314f9",
+      "name": "Webhook",
+      "webhookId": "9b3083a8-7c25-43e0-af17-71ae04264ada"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const jid = item.json.body?.data?.key?.remoteJid || item.json.body?.key?.remoteJid || '';\n  const phone = jid.replace('@s.whatsapp.net', '').replace(/\\D/g, '');\n  const message = item.json.body?.data?.message?.conversation \n    || item.json.body?.data?.message?.extendedTextMessage?.text \n    || item.json.body?.message?.conversation \n    || '';\n  return { json: { phone, message, raw: item.json } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4f6e78a6-d776-4e98-a54f-8be76e8bc66f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "https:[//n8n-wpzs6ntfi7jwzib4hcbikhpp.49.12.110.255.nip.swatantra.cloud/webhook/whatsapp-lead]/rest//people?filter[phones.primaryPhoneNumber][eq]={{ $json.phone }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVkNzVkNzk3LTJlODItNGZjYy1hMzU4LTFlODJhZDUxMDM3MiJ9.eyJzdWIiOiIzMzZiYWRhYS0yNWM0LTQ4ODEtYmQ1NC0yMjgzYmMwODYwYjEiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiMzM2YmFkYWEtMjVjNC00ODgxLWJkNTQtMjI4M2JjMDg2MGIxIiwiaWF0IjoxNzk3MjQ5OTE1LCJleHAiOjE3OTk4NDE5MTYsImp0aSI6ImZjOTAwMDMzLTEzODMtNDc2Zi1iZGM3LTZhNDU2NmZkMzUwMiJ9.llCUbH8RDCt68X45L--HHd6C0lEAT7DDpntRIgic8loydTGUzeuLn26hYnRNk-JfQhBMISRTG7nNFDkI5kLVuA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "27594b55-e6dd-4692-a6c7-5b885842dd68",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5234fd32-2af3-44f5-978a-30ceaba91ac1",
+              "leftValue": "={{ $json.data.people.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        592,
+        0
+      ],
+      "id": "fa1ff0bc-564a-4463-b396-f569d118386d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https:[//n8n-wpzs6ntfi7jwzib4hcbikhpp.49.12.110.255.nip.swatantra.cloud/webhook/whatsapp-lead]/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVkNzVkNzk3LTJlODItNGZjYy1hMzU4LTFlODJhZDUxMDM3MiJ9.eyJzdWIiOiIzMzZiYWRhYS0yNWM0LTQ4ODEtYmQ1NC0yMjgzYmMwODYwYjEiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiMzM2YmFkYWEtMjVjNC00ODgxLWJkNTQtMjI4M2JjMDg2MGIxIiwiaWF0IjoxNzk3MjQ5OTE1LCJleHAiOjE3OTk4NDE5MTYsImp0aSI6ImZjOTAwMDMzLTEzODMtNDc2Zi1iZGM3LTZhNDU2NmZkMzUwMiJ9.llCUbH8RDCt68X45L--HHd6C0lEAT7DDpntRIgic8loydTGUzeuLn26hYnRNk-JfQhBMISRTG7nNFDkI5kLVuA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": {\n    \"firstName\": \"WhatsApp\",\n    \"lastName\": \"Lead\"\n  },\n  \"phones\": {\n    \"primaryPhoneNumber\": \"{{ $json.phone }}\",\n    \"primaryPhoneCountryCode\": \"IN\",\n    \"primaryPhoneCallingCode\": \"+91\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "4f8cd3f6-bd85-44f1-9ce4-382866aa1257",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https:[//n8n-wpzs6ntfi7jwzib4hcbikhpp.49.12.110.255.nip.swatantra.cloud/webhook/whatsapp-lead]/rest/opportunities",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVkNzVkNzk3LTJlODItNGZjYy1hMzU4LTFlODJhZDUxMDM3MiJ9.eyJzdWIiOiIzMzZiYWRhYS0yNWM0LTQ4ODEtYmQ1NC0yMjgzYmMwODYwYjEiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiMzM2YmFkYWEtMjVjNC00ODgxLWJkNTQtMjI4M2JjMDg2MGIxIiwiaWF0IjoxNzk3MjQ5OTE1LCJleHAiOjE3OTk4NDE5MTYsImp0aSI6ImZjOTAwMDMzLTEzODMtNDc2Zi1iZGM3LTZhNDU2NmZkMzUwMiJ9.llCUbH8RDCt68X45L--HHd6C0lEAT7DDpntRIgic8loydTGUzeuLn26hYnRNk-JfQhBMISRTG7nNFDkI5kLVuA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"WhatsApp Lead - {{ $json.phone }}\",\n  \"stage\": \"NEW\",\n  \"leadSource\": \"WhatsApp\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        -96
+      ],
+      "id": "09db5fe1-aacc-4893-8abf-9667a5214c5c",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https:[//n8n-wpzs6ntfi7jwzib4hcbikhpp.49.12.110.255.nip.swatantra.cloud/webhook/whatsapp-lead]/rest/notes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVkNzVkNzk3LTJlODItNGZjYy1hMzU4LTFlODJhZDUxMDM3MiJ9.eyJzdWIiOiIzMzZiYWRhYS0yNWM0LTQ4ODEtYmQ1NC0yMjgzYmMwODYwYjEiLCJ0eXBlIjoiQVBJX0tFWSIsIndvcmtzcGFjZUlkIjoiMzM2YmFkYWEtMjVjNC00ODgxLWJkNTQtMjI4M2JjMDg2MGIxIiwiaWF0IjoxNzk3MjQ5OTE1LCJleHAiOjE3OTk4NDE5MTYsImp0aSI6ImZjOTAwMDMzLTEzODMtNDc2Zi1iZGM3LTZhNDU2NmZkMzUwMiJ9.llCUbH8RDCt68X45L--HHd6C0lEAT7DDpntRIgic8loydTGUzeuLn26hYnRNk-JfQhBMISRTG7nNFDkI5kLVuA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"WhatsApp Message\",\n  \"body\": \"{{ $json.message }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        96
+      ],
+      "id": "56e3ee92-e4a5-4c8a-a2e8-e8cdec223d7c",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evolutionapi-iumi9r2okmv7sn7o0bsnvsgr.49.12.110.255.nip.swatantra.cloud/message/sendText/t2-test",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey ",
+              "value": "4AFB25FEAAB7-4B6F-B1E4-A01943C6D3C3"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.phone }}\",\n  \"text\": \"Thanks, we've got your message.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1216,
+        -96
+      ],
+      "id": "50d87dde-de06-4122-ad91-532157c4a1bc",
+      "name": "HTTP Request4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "abce0199-d3de-4f04-be28-a272ea85a222",
+  "meta": {
+    "instanceId": "b54892be37b6750115cd20aa255913046b6285206eca5ccffc5a384f7002f8ab"
+  },
+  "nodeGroups": [],
+  "id": "9zMKoPCeTUvChJxJ",
+  "tags": []
+}
