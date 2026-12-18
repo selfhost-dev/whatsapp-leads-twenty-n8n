@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(item => {\n  const src = item.json.body || item.json;\n  const jid = src?.data?.key?.remoteJid || src?.key?.remoteJid || '';\n  const phone = String(jid).replace('@s.whatsapp.net', '').replace(/\\D/g, '');\n  const message = src?.data?.message?.conversation || src?.data?.message?.extendedTextMessage?.text || src?.message?.conversation || '';\n  return { json: { phone, message, raw: item.json } };\n});"
+        "jsCode": "return $input.all().map(item => {\n  const src = item.json.body || item.json;\n  const jid = src?.data?.key?.remoteJid || src?.key?.remoteJid || '';\n  const phone = String(jid)\n    .replace('@s.whatsapp.net', '')\n    .replace(/\\D/g, '')\n    .replace(/^91/, '');\n  const message = src?.data?.message?.conversation\n    || src?.data?.message?.extendedTextMessage?.text\n    || src?.message?.conversation\n    || '';\n  return { json: { phone, message, raw: item.json } };\n});"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -149,30 +149,6 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR_TWENTY_URL/rest/noteTargets",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer YOUR_TWENTY_API_KEY"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"noteId\": \"{{ $json.data.createNote.id }}\",\n  \"targetPersonId\": \"{{ $('HTTP Request').item.json.data.people[0].id }}\"\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [1040, 96],
-      "id": "b0e1d5d1-0a1c-4e5f-9a1e-000000000005",
-      "name": "HTTP Request5"
-    },
-    {
-      "parameters": {
-        "method": "POST",
         "url": "https://YOUR_EVOLUTION_URL/message/sendText/t2-test",
         "sendHeaders": true,
         "headerParameters": {
@@ -190,9 +166,33 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "position": [1264, 0],
+      "position": [1312, -80],
       "id": "50d87dde-de06-4122-ad91-532157c4a1bc",
       "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_TWENTY_URL/rest/noteTargets",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_TWENTY_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"noteId\": \"{{ $json.data.createNote.id }}\",\n  \"targetPersonId\": \"{{ $node['HTTP Request'].json.data.people[0].id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [960, 144],
+      "id": "eeea22e2-bca2-41e0-9ecb-d65822544f3f",
+      "name": "HTTP Request5"
     }
   ],
   "pinData": {},
@@ -230,7 +230,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "abce0199-d3de-4f04-be28-a272ea85a222",
+  "versionId": "013c9e63-9e7b-4993-a05a-5fdabb8d9159",
   "meta": {
     "instanceId": "b54892be37b6750115cd20aa255913046b6285206eca5ccffc5a384f7002f8ab"
   },
